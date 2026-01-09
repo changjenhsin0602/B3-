@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>(114) B3L5-L6 期末考複習測驗</title>
+    <style>
+        :root { --primary: #3498db; --bg: #f4f7f6; --text: #2c3e50; --success: #27ae60; --error: #e74c3c; }
+        body { font-family: "PingFang TC", "Microsoft JhengHei", sans-serif; background-color: var(--bg); color: var(--text); line-height: 1.6; margin: 0; padding: 20px; }
+        .container { max-width: 900px; margin: 0 auto; background: white; padding: 40px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
+        header { text-align: center; border-bottom: 2px solid var(--primary); margin-bottom: 30px; padding-bottom: 20px; }
+        h1 { margin: 0; color: var(--primary); }
+        .section-title { background: var(--primary); color: white; padding: 10px 20px; border-radius: 5px; margin-top: 40px; margin-bottom: 20px; }
+        .question-card { margin-bottom: 25px; padding: 20px; border: 1px solid #eee; border-radius: 8px; transition: 0.3s; }
+        .question-card:hover { border-color: var(--primary); background: #fafafa; }
+        .options { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 15px; }
+        .option-btn { flex: 1 1 45%; padding: 12px; border: 1px solid #ddd; background: white; border-radius: 6px; cursor: pointer; text-align: left; font-size: 1rem; transition: all 0.2s; }
+        .option-btn:hover { background: #e3f2fd; border-color: var(--primary); }
+        .option-btn.selected { background: var(--primary); color: white; border-color: var(--primary); }
+        #score-btn { display: block; width: 100%; padding: 20px; background: var(--success); color: white; border: none; border-radius: 8px; font-size: 1.2rem; font-weight: bold; cursor: pointer; margin-top: 40px; }
+        #result-box { display: none; margin-top: 40px; padding: 30px; border-radius: 10px; text-align: center; border: 3px solid var(--primary); }
+        .correct-answer { color: var(--success); font-weight: bold; }
+        .wrong-answer { color: var(--error); text-decoration: line-through; }
+        img { max-width: 100%; height: auto; border-radius: 8px; margin: 20px 0; border: 1px solid #ddd; }
+        @media (max-width: 600px) { .option-btn { flex: 1 1 100%; } }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>B3L5-L6 期末考全方位複習</h1>
+        <p>內容包含：L5/L6 單字配對、同義字、片語、文法及素養題</p>
+    </header>
+
+    <div id="quiz-area"></div>
+
+    <button id="score-btn" onclick="calculateScore()">交卷並計算分數</button>
+
+    <div id="result-box">
+        <h2 id="final-score-text"></h2>
+        <p>請檢查下方的題目回饋，紅色為錯誤，綠色為正確。</p>
+        <button onclick="location.reload()" style="padding:10px 20px; cursor:pointer;">重新挑戰</button>
+    </div>
+</div>
+
+<script>
+const quizData = [
+    // --- L6 單字配對 [cite: 4-17] ---
+    { title: "一、L6 單字配對 (English to Chinese)", type: "matching", data: [
+        { q: "behavior", o: ["行為", "信號", "事故", "安全"], a: "行為" },
+        { q: "signal", o: ["行為", "信號", "事故", "安全"], a: "信號" },
+        { q: "accident", o: ["行為", "信號", "事故", "安全"], a: "事故" },
+        { q: "safety", o: ["行為", "信號", "事故", "安全"], a: "安全" },
+        { q: "improve", o: ["表演", "改善", "實驗", "地鐵"], a: "改善" },
+        { q: "perform", o: ["表演", "改善", "實驗", "地鐵"], a: "表演" },
+        { q: "experiment", o: ["表演", "改善", "實驗", "地鐵"], a: "實驗" },
+        { q: "subway", o: ["表演", "改善", "實驗", "地鐵"], a: "地鐵" },
+        { q: "conduct", o: ["執行；實施", "目標", "進步", "電扶梯"], a: "執行；實施" },
+        { q: "goal", o: ["執行；實施", "目標", "進步", "電扶梯"], a: "目標" },
+        { q: "improvement", o: ["執行；實施", "目標", "進步", "電扶梯"], a: "進步" },
+        { q: "escalator", o: ["執行；實施", "目標", "進步", "電扶梯"], a: "電扶梯" },
+        { q: "giant", o: ["普通的", "巨大的", "吸引人的", "龐大的"], a: "巨大的" },
+        { q: "enormous", o: ["普通的", "巨大的", "吸引人的", "龐大的"], a: "龐大的" },
+        { q: "appealing", o: ["普通的", "巨大的", "吸引人的", "龐大的"], a: "吸引人的" },
+        { q: "ordinary", o: ["普通的", "巨大的", "吸引人的", "龐大的"], a: "普通的" },
+        { q: "motivate", o: ["激勵", "活動", "火花", "正面的"], a: "激勵" },
+        { q: "activity", o: ["激勵", "活動", "火花", "正面的"], a: "活動" },
+        { q: "spark", o: ["激勵", "活動", "火花", "正面的"], a: "火花" },
+        { q: "positive", o: ["激勵", "活動", "火花", "正面的"], a: "正面的" },
+        { q: "lead to", o: ["導致", "上升", "改善", "前往"], a: "導致" },
+        { q: "go up", o: ["導致", "上升", "改善", "前往"], a: "上升" },
+        { q: "for the better", o: ["導致", "上升", "改善", "前往"], a: "改善" },
+        { q: "head for", o: ["導致", "上升", "改善", "前往"], a: "前往" },
+        { q: "end up", o: ["最後；結果", "導致", "改善", "上升"], a: "最後；結果" }
+    ]},
+    // --- L5 單字配對 [cite: 19-32] ---
+    { title: "二、L5 單字配對 (English to Chinese)", type: "matching", data: [
+        { q: "passenger", o: ["珍貴的", "乘客", "系統", "稍微"], a: "乘客" },
+        { q: "system", o: ["珍貴的", "乘客", "系統", "稍微"], a: "系統" },
+        { q: "slightly", o: ["珍貴的", "乘客", "系統", "稍微"], a: "稍微" },
+        { q: "precious", o: ["珍貴的", "乘客", "系統", "稍微"], a: "珍貴的" },
+        { q: "echo", o: ["公告", "消失", "典雅地", "回聲"], a: "回聲" },
+        { q: "announcement", o: ["公告", "消失", "典雅地", "回聲"], a: "公告" },
+        { q: "disappear", o: ["公告", "消失", "典雅地", "回聲"], a: "消失" },
+        { q: "elegantly", o: ["公告", "消失", "典雅地", "回聲"], a: "典雅地" },
+        { q: "emotional", o: ["警告", "情緒激動的", "取代", "先前的"], a: "情緒激動的" },
+        { q: "warn", o: ["警告", "情緒激動的", "取代", "先前的"], a: "警告" },
+        { q: "previous", o: ["警告", "情緒激動的", "取代", "先前的"], a: "先前的" },
+        { q: "replace", o: ["警告", "情緒激動的", "取代", "先前的"], a: "取代" },
+        { q: "rush", o: ["匆忙", "數位的", "驚訝／想知道", "煩擾"], a: "匆忙" },
+        { q: "digital", o: ["匆忙", "數位的", "驚訝／想知道", "煩擾"], a: "數位的" },
+        { q: "wonder", o: ["匆忙", "數位的", "驚訝／想知道", "煩擾"], a: "驚訝／想知道" },
+        { q: "bother", o: ["匆忙", "數位的", "驚訝／想知道", "煩擾"], a: "煩擾" },
+        { q: "gap", o: ["間隙", "感激", "稍微", "珍貴的"], a: "間隙" },
+        { q: "gratitude", o: ["間隙", "感激", "稍微", "珍貴的"], a: "感激" },
+        { q: "look up", o: ["繼續", "下車", "抬頭看", "前往"], a: "抬頭看" },
+        { q: "get off", o: ["繼續", "下車", "抬頭看", "前往"], a: "下車" },
+        { q: "go on", o: ["繼續", "下車", "抬頭看", "前往"], a: "繼續" },
+        { q: "make one’s way to", o: ["繼續", "下車", "抬頭看", "前往"], a: "前往" },
+        { q: "get on", o: ["上車", "克服", "下車", "繼續"], a: "上車" },
+        { q: "get over", o: ["上車", "克服", "下車", "繼續"], a: "克服" }
+    ]},
+    // --- 同義字 [cite: 36-43] ---
+    { title: "三、同義字選擇", type: "multiple", data: [
+        { q: "The model tripped while she was <u>gracefully</u> displaying a new style.", o: ["generously", "elegantly", "formally", "instantly"], a: "elegantly" },
+        { q: "Mr. Tsai <u>hurried</u> to the hospital after hearing his wife was going to give birth.", o: ["rushed", "posed", "strolled", "assisted"], a: "rushed" },
+        { q: "Sally was not satisfied with her <u>former</u> job.", o: ["previous", "effective", "double", "foolish"], a: "previous" },
+        { q: "His fear of losing the game <u>drove</u> Daniel to practice even harder.", o: ["entertained", "behaved", "motivated", "conducted"], a: "motivated" },
+        { q: "It took me a lot of time to get out of the <u>giant</u> maze.", o: ["brief", "backward", "enormous", "bitter"], a: "enormous" },
+        { q: "This small car was so <u>attractive</u> that Flora wanted to buy it.", o: ["appealing", "worthy", "fierce", "classic"], a: "appealing" }
+    ]},
+    // --- 片語與文法 [cite: 46-53, 77-91] ---
+    { title: "四、片語與文法選擇", type: "multiple", data: [
+        { q: "The research project has taken a long time, and it will probably _____ until next year.", o: ["help out", "go on", "turn on", "look up"], a: "go on" },
+        { q: "After three months, Julie still couldn’t ______ the death of her beloved cat.", o: ["pick up", "get off", "get on", "get over"], a: "get over" },
+        { q: "Playing mobile games for long periods of time can ______ eye problems.", o: ["look around", "go up", "head for", "lead to"], a: "lead to" },
+        { q: "Meg couldn’t decide where to spend her vacation, so she ____ staying home.", o: ["went up", "ended up", "made a difference", "danced to"], a: "ended up" },
+        { q: "Instead of _____ the dress online, Amy went to the store to try it on.", o: ["to buy", "buying", "bought", "buy"], a: "buying" },
+        { q: "_____ a famous actor, Kevin cares about his public image very much.", o: ["In", "For", "With", "As"], a: "As" },
+        { q: "It was last Sunday _____ Mom called me a 'couch potato.'", o: ["which", "who", "where", "that"], a: "that" },
+        { q: "It is drugs _____ cause many social problems.", o: ["this", "who", "that", "what"], a: "that" },
+        { q: "Steve still refuses to give up painting despite _____ in poverty.", o: ["Living", "Being lived", "Lived", "To live"], a: "Living" },
+        { q: "The rumor that Ken is leaving proved _____ true.", o: ["being", "be", "to be", "was"], a: "to be" },
+        { q: "_____ a strange and loud sound this machine makes!", o: ["How", "So", "Such", "What"], a: "What" }
+    ]},
+    // --- 素養題  ---
+    { title: "五、素養閱讀題", type: "reading", data: [
+        { 
+          q: "Where would the information in the 'London Pass' image most likely appear?", 
+          img: "https://googleusercontent.com/immersive_entry_chip/question_retrieval/0/0",
+          o: ["On a poster.", "In a newspaper.", "On a website.", "On a calendar."], 
+          a: "On a website." 
+        },
+        { 
+          q: "Which of the following is true about the London Pass?", 
+          o: ["Allows only 3 attractions.", "The discounts will be over in hours.", "10-Day Pass costs £104 for adults.", "Children under 11 travel free without an adult."], 
+          a: "The discounts will be over in hours." 
+        }
+    ]}
+];
+
+const quizArea = document.getElementById('quiz-area');
+let globalId = 0;
+
+quizData.forEach(section => {
+    const title = document.createElement('h2');
+    title.className = 'section-title';
+    title.innerText = section.title;
+    quizArea.appendChild(title);
+
+    section.data.forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'question-card';
+        card.id = `card-${globalId}`;
+
+        let content = `<p><strong>Q${globalId + 1}:</strong> ${item.q}</p>`;
+        if(item.img) content += `<img src="${item.img}" alt="Reading passage">`;
+        
+        const optionsDiv = document.createElement('div');
+        optionsDiv.className = 'options';
+        
+        item.o.forEach(option => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.innerText = option;
+            btn.dataset.correct = item.a;
+            btn.onclick = function() {
+                Array.from(optionsDiv.children).forEach(b => b.classList.remove('selected'));
+                this.classList.add('selected');
+            };
+            optionsDiv.appendChild(btn);
+        });
+
+        card.innerHTML = content;
+        card.appendChild(optionsDiv);
+        quizArea.appendChild(card);
+        globalId++;
+    });
+});
+
+function calculateScore() {
+    let score = 0;
+    const allCards = document.querySelectorAll('.question-card');
+    
+    allCards.forEach(card => {
+        const selected = card.querySelector('.option-btn.selected');
+        const options = card.querySelectorAll('.option-btn');
+        let correctAnswer = "";
+
+        options.forEach(opt => {
+            correctAnswer = opt.dataset.correct;
+            if (opt.innerText === correctAnswer) {
+                opt.style.borderColor = "var(--success)";
+                opt.style.borderWidth = "2px";
+            }
+        });
+
+        if (selected) {
+            if (selected.innerText === correctAnswer) {
+                score++;
+                selected.style.background = "var(--success)";
+            } else {
+                selected.style.background = "var(--error)";
+                selected.style.color = "white";
+            }
+        }
+    });
+
+    document.getElementById('quiz-area').style.opacity = "0.6";
+    document.getElementById('quiz-area').style.pointerEvents = "none";
+    document.getElementById('score-btn').style.display = "none";
+    
+    const resultBox = document.getElementById('result-box');
+    resultBox.style.display = "block";
+    document.getElementById('final-score-text').innerText = `測驗結束！您的分數是：${Math.round((score/globalId)*100)} 分 (${score}/${globalId})`;
+    window.scrollTo(0, 0);
+}
+</script>
+</body>
+</html>
